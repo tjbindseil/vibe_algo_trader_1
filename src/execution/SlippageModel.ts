@@ -16,66 +16,63 @@ import { Price, Volume, Side } from '../domain/types';
  * Configuration for the slippage model.
  */
 export interface SlippageConfig {
-  /** Coefficient controlling the slippage magnitude (default 0.001). */
-  slippageCoeff?: number;
-  /** Maximum allowed slippage fraction (default 0.01 = 1%). */
-  maxSlippage?: number;
+    /** Coefficient controlling the slippage magnitude (default 0.001). */
+    slippageCoeff?: number;
+    /** Maximum allowed slippage fraction (default 0.01 = 1%). */
+    maxSlippage?: number;
 }
 
 /**
  * SlippageModel adjusts execution prices.
  */
 export class SlippageModel {
-  private readonly coeff: Decimal;
-  private readonly maxSlippage: Decimal;
+    private readonly coeff: Decimal;
+    private readonly maxSlippage: Decimal;
 
-  constructor(config: SlippageConfig = {}) {
-    this.coeff = new Decimal(config.slippageCoeff ?? 0.001);
-    this.maxSlippage = new Decimal(config.maxSlippage ?? 0.01);
-  }
-
-  /**
-   * Compute the adjusted execution price.
-   * @param side           BUY or SELL.
-   * @param referencePrice The mid price (e.g. current bar close).
-   * @param orderQty       Order quantity in BTC.
-   * @param availableLiq   Available liquidity (e.g. bar volume) in BTC.
-   * @returns              Adjusted price.
-   */
-  applySlippage(
-    side: Side,
-    referencePrice: Price,
-    orderQty: Volume,
-    availableLiq: Volume,
-  ): Price {
-    if (availableLiq.lte(0)) {
-      return referencePrice;
-    }
-    const ratio = orderQty.div(availableLiq);
-    let slip = this.coeff.mul(ratio);
-    if (slip.gt(this.maxSlippage)) {
-      slip = this.maxSlippage;
+    constructor(config: SlippageConfig = {}) {
+        this.coeff = new Decimal(config.slippageCoeff ?? 0.001);
+        this.maxSlippage = new Decimal(config.maxSlippage ?? 0.01);
     }
 
-    const sign = side === 'BUY' ? 1 : -1;
-    const adjusted = referencePrice.mul(new Decimal(1).add(slip.mul(sign)));
-    return adjusted as Price;
-  }
+    /**
+     * Compute the adjusted execution price.
+     * @param side           BUY or SELL.
+     * @param referencePrice The mid price (e.g. current bar close).
+     * @param orderQty       Order quantity in BTC.
+     * @param availableLiq   Available liquidity (e.g. bar volume) in BTC.
+     * @returns              Adjusted price.
+     */
+    applySlippage(
+        side: Side,
+        referencePrice: Price,
+        orderQty: Volume,
+        availableLiq: Volume
+    ): Price {
+        if (availableLiq.lte(0)) {
+            return referencePrice;
+        }
+        const ratio = orderQty.div(availableLiq);
+        let slip = this.coeff.mul(ratio);
+        if (slip.gt(this.maxSlippage)) {
+            slip = this.maxSlippage;
+        }
 
-  /**
-   * Compute only the slippage fraction (useful for testing).
-   */
-  slippageFraction(
-    orderQty: Volume,
-    availableLiq: Volume,
-  ): Decimal {
-    if (availableLiq.lte(0)) {
-      return new Decimal(0);
+        const sign = side === 'BUY' ? 1 : -1;
+        const adjusted = referencePrice.mul(new Decimal(1).add(slip.mul(sign)));
+        return adjusted as Price;
     }
-    let slip = this.coeff.mul(orderQty.div(availableLiq));
-    if (slip.gt(this.maxSlippage)) {
-      slip = this.maxSlippage;
+
+    /**
+     * Compute only the slippage fraction (useful for testing).
+     */
+    slippageFraction(orderQty: Volume, availableLiq: Volume): Decimal {
+        if (availableLiq.lte(0)) {
+            return new Decimal(0);
+        }
+        let slip = this.coeff.mul(orderQty.div(availableLiq));
+        if (slip.gt(this.maxSlippage)) {
+            slip = this.maxSlippage;
+        }
+        return slip;
     }
-    return slip;
-  }
 }

@@ -24,7 +24,13 @@ export type OrderType = 'MARKET' | 'LIMIT';
 /**
  * Order status lifecycle.
  */
-export type OrderStatus = 'PENDING' | 'OPEN' | 'PARTIALLY_FILLED' | 'FILLED' | 'CANCELLED' | 'REJECTED';
+export type OrderStatus =
+    | 'PENDING'
+    | 'OPEN'
+    | 'PARTIALLY_FILLED'
+    | 'FILLED'
+    | 'CANCELLED'
+    | 'REJECTED';
 
 /**
  * Trade side used in fills.
@@ -75,5 +81,8 @@ export const DECIMAL_ROUNDING = Decimal.ROUND_HALF_UP;
  * Create a Decimal from a number or string safely.
  */
 export function toDecimal(value: number | string): Decimal {
-  return new Decimal(value).toDecimalPlaces(DECIMAL_PRECISION, DECIMAL_ROUNDING);
+    return new Decimal(value).toDecimalPlaces(
+        DECIMAL_PRECISION,
+        DECIMAL_ROUNDING
+    );
 }

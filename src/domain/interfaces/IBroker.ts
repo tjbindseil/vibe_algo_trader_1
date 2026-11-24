@@ -15,49 +15,57 @@ import { Timestamp } from '../types';
  * Broker interface for placing orders and querying account state.
  */
 export interface IBroker {
-  /**
-   * Submit a new order. Returns the order (possibly with updated status).
-   * May throw if the order is invalid or insufficient balance.
-   */
-  placeOrder(order: Order): Promise<Order>;
+    /**
+     * Submit a new order. Returns the order (possibly with updated status).
+     * May throw if the order is invalid or insufficient balance.
+     */
+    placeOrder(order: Order): Promise<Order>;
 
-  /**
-   * Cancel an open order by id.
-   */
-  cancelOrder(orderId: string): Promise<void>;
+    /**
+     * Cancel an open order by id.
+     */
+    cancelOrder(orderId: string): Promise<void>;
 
-  /**
-   * Get an order by id.
-   */
-  getOrder(orderId: string): Promise<Order | null>;
+    /**
+     * Get an order by id.
+     */
+    getOrder(orderId: string): Promise<Order | null>;
 
-  /**
-   * List all orders (optionally filtered by status).
-   */
-  listOrders(statusFilter?: 'PENDING' | 'OPEN' | 'PARTIALLY_FILLED' | 'FILLED' | 'CANCELLED' | 'REJECTED'): Promise<Order[]>;
+    /**
+     * List all orders (optionally filtered by status).
+     */
+    listOrders(
+        statusFilter?:
+            | 'PENDING'
+            | 'OPEN'
+            | 'PARTIALLY_FILLED'
+            | 'FILLED'
+            | 'CANCELLED'
+            | 'REJECTED'
+    ): Promise<Order[]>;
 
-  /**
-   * List all fills.
-   */
-  listFills(): Promise<Fill[]>;
+    /**
+     * List all fills.
+     */
+    listFills(): Promise<Fill[]>;
 
-  /**
-   * Get current balances.
-   */
-  getBalances(): Promise<Balance>;
+    /**
+     * Get current balances.
+     */
+    getBalances(): Promise<Balance>;
 
-  /**
-   * Get current position for a symbol.
-   */
-  getPosition(symbol: string): Promise<Position | null>;
+    /**
+     * Get current position for a symbol.
+     */
+    getPosition(symbol: string): Promise<Position | null>;
 
-  /**
-   * Get the full append-only ledger.
-   */
-  getLedger(): Promise<LedgerEntry[]>;
+    /**
+     * Get the full append-only ledger.
+     */
+    getLedger(): Promise<LedgerEntry[]>;
 
-  /**
-   * Current server/clock time.
-   */
-  getTime(): Promise<Timestamp>;
+    /**
+     * Current server/clock time.
+     */
+    getTime(): Promise<Timestamp>;
 }

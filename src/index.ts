@@ -4,11 +4,39 @@
 
 // Domain models
 export { Bar, BarJson, createBar, barToJson } from './domain/models/Bar';
-export { Order, OrderJson, createOrder, orderToJson, updateOrder } from './domain/models/Order';
-export { Fill, FillJson, createFill, fillToJson, fillNotional } from './domain/models/Fill';
-export { Position, PositionJson, createPosition, positionToJson, applyFill } from './domain/models/Position';
-export { Balance, BalanceJson, createBalance, balanceToJson } from './domain/models/Balance';
-export { Ledger, LedgerEntry, LedgerEntryType, ledgerEntryToJson } from './domain/models/Ledger';
+export {
+    Order,
+    OrderJson,
+    createOrder,
+    orderToJson,
+    updateOrder,
+} from './domain/models/Order';
+export {
+    Fill,
+    FillJson,
+    createFill,
+    fillToJson,
+    fillNotional,
+} from './domain/models/Fill';
+export {
+    Position,
+    PositionJson,
+    createPosition,
+    positionToJson,
+    applyFill,
+} from './domain/models/Position';
+export {
+    Balance,
+    BalanceJson,
+    createBalance,
+    balanceToJson,
+} from './domain/models/Balance';
+export {
+    Ledger,
+    LedgerEntry,
+    LedgerEntryType,
+    ledgerEntryToJson,
+} from './domain/models/Ledger';
 
 // Execution / Broker
 export { FeeModel } from './execution/FeeModel';

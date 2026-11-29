@@ -1,7 +1,7 @@
 import { BacktestEngine } from '../../src/engine/BacktestEngine';
 import { MetricsCalculator } from '../../src/engine/MetricsCalculator';
 import { CsvBarLoader } from '../../src/data/BarLoader';
-import { ReplayFeed } from '../../src/data/ReplayFeed';
+import { ArrayReplayFeed } from '../../src/data/ArrayReplayFeed';
 import { MovingAverageCrossover } from '../../src/strategy/MovingAverageCrossover';
 import {
     BrokerConfig,
@@ -23,7 +23,7 @@ describe('Backtest Integration', () => {
         const strategy = new MovingAverageCrossover(10, 30);
         const metricsCalculator = new MetricsCalculator();
         const backtestEngine = new BacktestEngine(
-            new ReplayFeed(bars, 'BTCUSD'),
+            new ArrayReplayFeed(bars, 'BTCUSD'),
             broker,
             strategy,
             metricsCalculator

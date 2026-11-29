@@ -45,7 +45,8 @@ export { SimulatedBroker } from './execution/SimulatedBroker';
 
 // Data feed
 export { CsvBarLoader } from './data/BarLoader';
-export { ReplayFeed } from './data/ReplayFeed';
+export { ArrayReplayFeed } from './data/ArrayReplayFeed';
+export { StreamingReplayFeed } from './data/StreamingReplayFeed';
 
 // Strategy
 export { MovingAverageCrossover } from './strategy/MovingAverageCrossover';

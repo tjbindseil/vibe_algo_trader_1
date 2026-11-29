@@ -1,21 +1,21 @@
 /**
- * ReplayFeed: deterministic historical data feed.
+ * ArrayReplayFeed: deterministic historical data feed backed by a Bar[] array.
  *
  * Bars are replayed strictly in ascending timestamp order from a loaded
- * bar array or a lazy async iterable. No lookahead bias is possible because
- * the feed only ever exposes bars at or before the current replay time.
+ * bar array. No lookahead bias is possible because the feed only ever
+ * exposes bars at or before the current replay time.
+ *
+ * Supports peek() and reset() for test scenarios.
  */
-
 import { Bar } from '../domain/models/Bar';
 import { IDataFeed } from '../domain/interfaces/IDataFeed';
 import { Timestamp } from '../domain/types';
 
 /**
- * ReplayFeed replays bars from a fixed history array or a lazy stream.
+ * ArrayReplayFeed replays bars from a fixed history array.
  */
-export class ReplayFeed implements IDataFeed {
-    private readonly arrayBars: Bar[] | null;
-    private iterator: AsyncIterator<Bar> | null = null;
+export class ArrayReplayFeed implements IDataFeed {
+    private readonly arrayBars: Bar[];
     private symbol: string;
     private barIndex: number = 0;
     private lastBar: Bar | null = null;
@@ -25,21 +25,16 @@ export class ReplayFeed implements IDataFeed {
     private done: boolean = false;
     private peeked: Bar | null = null;
 
-    constructor(source: Bar[] | AsyncIterable<Bar>, symbol: string = 'BTCUSD') {
-        this.arrayBars = Array.isArray(source) ? source : null;
+    constructor(source: Bar[], symbol: string = 'BTCUSD') {
+        this.arrayBars = source;
         this.symbol = symbol;
         if (this.arrayBars && this.arrayBars.length > 0) {
             this.currentTime = this.arrayBars[0].timestamp;
         }
-        if (!this.arrayBars) {
-            this.iterator = (source as AsyncIterable<Bar>)[
-                Symbol.asyncIterator
-            ]();
-        }
     }
 
     /**
-     * Subscribe to bars. The callback is invoked for each bar as the
+     * Subscribe to bar updates. The callback is invoked for each bar as the
      * replay pointer advances. Only bars with the matching symbol (or when
      * no symbol-specific subscription is made) are delivered.
      */
@@ -75,25 +70,12 @@ export class ReplayFeed implements IDataFeed {
         }
 
         let bar: Bar | null;
-        if (this.arrayBars) {
-            bar = this.arrayBars[this.barIndex] ?? null;
-            if (!bar) {
-                this.done = true;
-                return null;
-            }
+        if (this.barIndex < this.arrayBars.length) {
+            bar = this.arrayBars[this.barIndex];
             this.barIndex += 1;
         } else {
-            if (this.peeked) {
-                bar = this.peeked;
-                this.peeked = null;
-            } else {
-                const result = await this.iterator!.next();
-                if (result.done) {
-                    this.done = true;
-                    return null;
-                }
-                bar = result.value;
-            }
+            this.done = true;
+            return null;
         }
 
         this.lastBar = bar;
@@ -108,21 +90,16 @@ export class ReplayFeed implements IDataFeed {
      * Peek at the next bar without advancing.
      */
     peekNext(): Bar | null {
-        if (this.arrayBars) {
-            return this.arrayBars[this.barIndex] ?? null;
+        if (this.barIndex < this.arrayBars.length) {
+            return this.arrayBars[this.barIndex];
         }
-        // For streams, peek is synchronous-unfriendly; return null (not used by engine).
-        return this.peeked;
+        return null;
     }
 
     /**
      * Reset the feed to the beginning of history.
-     * Only supported for array-backed feeds.
      */
     reset(): void {
-        if (!this.arrayBars) {
-            throw new Error('reset() is not supported for streaming feeds');
-        }
         this.barIndex = 0;
         this.lastBar = null;
         this.currentTime =
@@ -135,8 +112,6 @@ export class ReplayFeed implements IDataFeed {
      * Get the latest bar delivered by the feed (or null if none yet).
      */
     async getLatestBar(symbol: string): Promise<Bar | null> {
-        // Symbol filtering: ReplayFeed is typically created for one symbol,
-        // but we honor requests for that symbol.
         if (symbol !== this.symbol) {
             return null;
         }

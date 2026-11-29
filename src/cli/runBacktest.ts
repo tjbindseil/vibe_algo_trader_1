@@ -1,4 +1,4 @@
-import { ReplayFeed } from '../data/ReplayFeed';
+import { StreamingReplayFeed } from '../data/StreamingReplayFeed';
 import { CsvBarLoader } from '../data/BarLoader';
 import { MovingAverageCrossover } from '../strategy/MovingAverageCrossover';
 import { BacktestEngine } from '../engine/BacktestEngine';
@@ -83,7 +83,7 @@ export async function main(args: string[]): Promise<void> {
 
     // Initialize backtest engine
     const backtestEngine = new BacktestEngine(
-        new ReplayFeed(loader.streamFile(csvPath), 'BTCUSD'),
+        new StreamingReplayFeed(loader.streamFile(csvPath), 'BTCUSD'),
         simulatedBroker,
         strategy,
         metricsCalculator

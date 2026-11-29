@@ -3,7 +3,10 @@ import { MetricsCalculator } from '../../src/engine/MetricsCalculator';
 import { CsvBarLoader } from '../../src/data/BarLoader';
 import { ReplayFeed } from '../../src/data/ReplayFeed';
 import { MovingAverageCrossover } from '../../src/strategy/MovingAverageCrossover';
-import { BrokerConfig } from '../../src/execution/SimulatedBroker';
+import {
+    BrokerConfig,
+    SimulatedBroker,
+} from '../../src/execution/SimulatedBroker';
 
 describe('Backtest Integration', () => {
     it('processes sample CSV and produces metrics', async () => {
@@ -15,12 +18,13 @@ describe('Backtest Integration', () => {
             initialBtc: 1,
             symbol: 'BTCUSD',
         };
+        const broker = new SimulatedBroker(brokerConfig);
 
         const strategy = new MovingAverageCrossover(10, 30);
         const metricsCalculator = new MetricsCalculator();
         const backtestEngine = new BacktestEngine(
             new ReplayFeed(bars, 'BTCUSD'),
-            brokerConfig,
+            broker,
             strategy,
             metricsCalculator
         );

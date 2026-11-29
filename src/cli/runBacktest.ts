@@ -94,7 +94,7 @@ export async function main(args: string[]): Promise<void> {
 
     // Output metrics
     const {
-        initialEquity,
+        initialEquity: _initialEquity,
         finalEquity,
         totalReturnPct,
         totalFeesPaid,

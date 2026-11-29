@@ -31,6 +31,18 @@ export interface BarLoaderConfig {
 }
 
 /**
+ * Parse an ISO 8601 datetime string into Unix milliseconds.
+ * Throws a clear error if the string cannot be parsed.
+ */
+function parseIsoDate(dateStr: string): number {
+    const ms = Date.parse(dateStr);
+    if (Number.isNaN(ms)) {
+        throw new Error(`Invalid ISO datetime string: ${dateStr}`);
+    }
+    return ms;
+}
+
+/**
  * Split a CSV line into fields, handling optional surrounding quotes.
  */
 function splitCsvLine(line: string): string[] {
@@ -68,13 +80,13 @@ function parseCsvRow(
 
     // Filter by start/end dates if provided (compare against unix ms timestamp).
     if (config.startDate !== undefined) {
-        const startMs = new Date(config.startDate).getTime();
+        const startMs = parseIsoDate(config.startDate);
         if (timestampMs < startMs) {
             return undefined;
         }
     }
     if (config.endDate !== undefined) {
-        const endMs = new Date(config.endDate).getTime();
+        const endMs = parseIsoDate(config.endDate);
         if (timestampMs >= endMs) {
             return undefined;
         }
